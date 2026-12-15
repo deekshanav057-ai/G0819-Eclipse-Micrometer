@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0819: Eclipse Micrometer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Animated Eclipse Menu Backdrop Canvas -->
+    <canvas id="menu-bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- MAIN MENU -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-container glass-panel">
+        <div class="game-badge">G0819 • OBSERVATORY CALIBRATION</div>
+        <h1 class="game-title">ECLIPSE<br /><span>MICROMETER</span></h1>
+        <p class="game-subtitle">
+          Calibrate precision observatory bridges under shifting solar shadows.
+          Guide every marble safely without waking the sentries.
+        </p>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary">
+            <span class="btn-icon">▶</span>
+            <span id="btn-play-label">Play Level 1</span>
+          </button>
+          <button id="btn-level-select" class="btn btn-secondary">
+            <span>◈</span> Select Level (1–8)
+          </button>
+          <button id="btn-instructions" class="btn btn-secondary">
+            <span>?</span> How to Play &amp; Controls
+          </button>
+          <button id="btn-sound-settings" class="btn btn-secondary">
+            <span>♪</span> Sound Settings
+          </button>
+        </div>
+
+        <div class="menu-footer">
+          <span id="menu-progress-summary">Progress: 0 / 8 Levels Completed</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION SCREEN -->
+    <section id="screen-levels" class="screen">
+      <div class="panel-wide glass-panel">
+        <div class="panel-header">
+          <div>
+            <div class="game-badge">OBSERVATORY ARCHIVE</div>
+            <h2>Select Observatory Sector</h2>
+          </div>
+          <button id="btn-levels-back" class="btn btn-ghost">← Back</button>
+        </div>
+
+        <div id="level-grid" class="level-grid"></div>
+
+        <div class="panel-footer">
+          <span class="hint-text">Complete each sector to unlock the next eclipse phase.</span>
+          <button id="btn-reset-progress" class="btn btn-danger-outline">Reset Progress</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen">
+      <!-- TOP HUD -->
+      <header id="hud-top" class="hud-bar">
+        <div class="hud-group hud-level">
+          <div class="hud-pill level-pill">
+            <span class="hud-label">SECTOR</span>
+            <span id="hud-level-num" class="hud-value">1 / 8</span>
+          </div>
+          <div class="level-title-wrap">
+            <div id="hud-level-name" class="hud-level-name">First Alignment</div>
+            <div id="hud-level-obj" class="hud-level-obj">Align the bridge and release the marble.</div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-meters">
+          <!-- Calibration Progress -->
+          <div class="hud-metric">
+            <div class="metric-top">
+              <span class="hud-label">CALIBRATION</span>
+              <span id="hud-calib-text" class="metric-val">0 / 1</span>
+            </div>
+            <div class="meter-track">
+              <div id="hud-calib-bar" class="meter-fill calib-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Noise Meter -->
+          <div class="hud-metric">
+            <div class="metric-top">
+              <span class="hud-label">NOISE</span>
+              <span id="hud-noise-text" class="metric-val">0%</span>
+            </div>
+            <div class="meter-track">
+              <div id="hud-noise-bar" class="meter-fill noise-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Eclipse Timing Indicator -->
+          <div class="hud-metric eclipse-metric">
+            <div class="metric-top">
+              <span class="hud-label">ECLIPSE PHASE</span>
+              <span id="hud-eclipse-badge" class="phase-badge phase-safe">UMBRA SAFE</span>
+            </div>
+            <div class="meter-track">
+              <div id="hud-eclipse-bar" class="meter-fill eclipse-fill" style="width: 50%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-status">
+          <div class="status-chip">
+            <span class="hud-label">MARBLES</span>
+            <span id="hud-marble-status" class="hud-value-sm">0 / 1</span>
+          </div>
+          <div class="status-chip">
+            <span class="hud-label">SENTRIES</span>
+            <span id="hud-sentry-status" class="sentry-badge sentry-calm">DORMANT</span>
+          </div>
+          <div id="hud-attempts-chip" class="status-chip hidden">
+            <span class="hud-label">ADJUSTS</span>
+            <span id="hud-attempts-val" class="hud-value-sm">10</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-controls-btns">
+          <button id="btn-release-marble" class="btn btn-gold btn-sm" title="Release Marble (Space)">
+            Release Marble
+          </button>
+          <button id="btn-help-ingame" class="btn btn-icon-only" title="Controls &amp; Help">?</button>
+          <button id="btn-restart" class="btn btn-icon-only" title="Restart Level (R)">↻</button>
+          <button id="btn-pause" class="btn btn-icon-only" title="Pause (Esc)">❚❚</button>
+        </div>
+      </header>
+
+      <!-- MAIN CANVAS STAGE -->
+      <main id="canvas-stage">
+        <!-- Level Tip Banner (non-overlapping above canvas) -->
+        <div id="tutorial-banner" class="tutorial-banner hidden">
+          <div id="tutorial-text"></div>
+          <button id="btn-tutorial-close" class="btn-close-mini" aria-label="Dismiss hint">✕</button>
+        </div>
+
+        <canvas id="game-canvas" width="1280" height="760"></canvas>
+
+        <!-- Inline Controls Strip -->
+        <div class="controls-strip">
+          <span><kbd>1</kbd>–<kbd>6</kbd> Select Dial</span>
+          <span><kbd>←</kbd> <kbd>→</kbd> or <strong>Drag</strong> Rotate Dial</span>
+          <span><kbd>Space</kbd> Release Marble</span>
+          <span><kbd>R</kbd> Restart</span>
+          <span><kbd>Esc</kbd> Pause</span>
+        </div>
+      </main>
+    </section>
+
+    <!-- MODALS / OVERLAYS -->
+    <!-- Instructions Modal -->
+    <div id="modal-instructions" class="modal-backdrop hidden">
+      <div class="modal-card glass-panel">
+        <div class="panel-header">
+          <div>
+            <div class="game-badge">OBSERVATORY MANUAL</div>
+            <h2>How to Play Eclipse Micrometer</h2>
+          </div>
+          <button class="btn btn-ghost modal-close" data-close="modal-instructions">✕</button>
+        </div>
+
+        <div class="manual-grid">
+          <div class="manual-block">
+            <h3>1. Calibrate Bridges</h3>
+            <p>
+              Select a micrometer dial (click it or press <kbd>1</kbd>–<kbd>6</kbd>). Rotate it with
+              <strong>Mouse Drag</strong>, <strong>Mouse Wheel</strong>, or <kbd>←</kbd>/<kbd>→</kbd> keys
+              until the bridge snaps into its golden target zone.
+            </p>
+          </div>
+          <div class="manual-block">
+            <h3>2. Watch the Eclipse</h3>
+            <p>
+              Adjusting dials generates sound. Rotating during <strong>Umbra Safe</strong> shadow phases
+              produces minimal noise. Adjusting in exposed sunlight spikes noise rapidly!
+            </p>
+          </div>
+          <div class="manual-block">
+            <h3>3. Avoid Waking Sentries</h3>
+            <p>
+              Sentries patrol the central walkway. If the <strong>Noise Meter reaches 100%</strong>,
+              the sentry awakens and the observatory locks down.
+            </p>
+          </div>
+          <div class="manual-block">
+            <h3>4. Guide Every Marble</h3>
+            <p>
+              Press <kbd>Space</kbd> (or click <strong>Release Marble</strong>) once bridges are aligned.
+              Misaligned bridges cause marbles to fall. Later sectors require ordered releases and multi-target calibrations!
+            </p>
+          </div>
+        </div>
+
+        <div class="controls-table-wrap">
+          <table class="controls-table">
+            <thead>
+              <tr><th>Input</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Rotate selected dial left / right (hold <kbd>Shift</kbd> for micro-step)</td></tr>
+              <tr><td>Mouse Drag / Wheel</td><td>Manually rotate any micrometer dial</td></tr>
+              <tr><td><kbd>1</kbd> – <kbd>6</kbd></td><td>Select available dial</td></tr>
+              <tr><td><kbd>Space</kbd></td><td>Release next marble (click emitter to choose in split sectors)</td></tr>
+              <tr><td><kbd>R</kbd></td><td>Restart current level</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>Pause / Resume</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-primary modal-close" data-close="modal-instructions">Understood</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sound Settings Modal -->
+    <div id="modal-sound" class="modal-backdrop hidden">
+      <div class="modal-card modal-sm glass-panel">
+        <div class="panel-header">
+          <div>
+            <div class="game-badge">ACOUSTICS</div>
+            <h2>Sound Settings</h2>
+          </div>
+          <button class="btn btn-ghost modal-close" data-close="modal-sound">✕</button>
+        </div>
+
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Enable Audio</span>
+            <input type="checkbox" id="opt-sound-enabled" checked />
+          </label>
+          <label class="setting-row">
+            <span>Master Volume</span>
+            <input type="range" id="opt-volume" min="0" max="100" value="70" />
+            <span id="opt-volume-val">70%</span>
+          </label>
+          <label class="setting-row">
+            <span>Ambient Eclipse Drone</span>
+            <input type="checkbox" id="opt-ambient-enabled" checked />
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-test-sound" class="btn btn-secondary">Test Chime</button>
+          <button class="btn btn-primary modal-close" data-close="modal-sound">Save &amp; Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="modal-pause" class="modal-backdrop hidden">
+      <div class="modal-card modal-sm glass-panel text-center">
+        <div class="game-badge">OBSERVATORY PAUSED</div>
+        <h2>Calibration Suspended</h2>
+        <p class="muted">Eclipse cycle and sentry patrols are frozen.</p>
+        <div class="modal-stack-actions">
+          <button id="btn-resume" class="btn btn-primary">Resume</button>
+          <button id="btn-pause-restart" class="btn btn-secondary">Restart Level</button>
+          <button id="btn-pause-sound" class="btn btn-secondary">Sound Settings</button>
+          <button id="btn-pause-levels" class="btn btn-secondary">Level Select</button>
+          <button id="btn-pause-menu" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Completed Overlay -->
+    <div id="modal-win" class="modal-backdrop hidden">
+      <div class="modal-card modal-sm glass-panel text-center">
+        <div class="game-badge win-badge">CALIBRATION COMPLETE</div>
+        <h2 id="win-title">Sector Aligned!</h2>
+        <p id="win-desc" class="muted">All marbles reached their receivers safely.</p>
+        <div id="win-stats" class="result-stats"></div>
+        <div class="modal-stack-actions">
+          <button id="btn-next-level" class="btn btn-primary">Continue to Next Level →</button>
+          <button id="btn-win-replay" class="btn btn-secondary">Replay Sector</button>
+          <button id="btn-win-levels" class="btn btn-ghost">Level Select</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="modal-lose" class="modal-backdrop hidden">
+      <div class="modal-card modal-sm glass-panel text-center">
+        <div class="game-badge lose-badge">OBSERVATORY LOCKDOWN</div>
+        <h2 id="lose-title">Calibration Failed</h2>
+        <p id="lose-reason" class="muted">A marble fell from an uncalibrated bridge.</p>
+        <div class="modal-stack-actions">
+          <button id="btn-retry" class="btn btn-primary">Retry Sector (R)</button>
+          <button id="btn-lose-levels" class="btn btn-secondary">Level Select</button>
+          <button id="btn-lose-menu" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
