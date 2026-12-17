@@ -3,3 +3,4 @@
 - Add animated solar eclipse background
 - Implement precision marble movement controls
 - Create observatory bridge navigation mechanics
+- Add shifting solar shadow detection
