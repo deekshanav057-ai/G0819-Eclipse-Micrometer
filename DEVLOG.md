@@ -7,3 +7,4 @@
 - Implement sentry awareness and patrol logic
 - Add safe path detection for marble movement
 - Develop Level 1 calibration challenge
+- Develop Level 2 observatory challenge
