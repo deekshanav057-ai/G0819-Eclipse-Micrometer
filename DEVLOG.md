@@ -15,3 +15,4 @@
 - Update gameplay HUD and score indicators
 - Implement level completion conditions
 - Add restart and replay functionality
+- Improve keyboard input responsiveness
