@@ -9,3 +9,4 @@
 - Develop Level 1 calibration challenge
 - Develop Level 2 observatory challenge
 - Add collision detection and boundary handling
+- Implement calibration progress tracking
