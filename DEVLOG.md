@@ -2,3 +2,4 @@
 - Build observatory calibration menu interface
 - Add animated solar eclipse background
 - Implement precision marble movement controls
+- Create observatory bridge navigation mechanics
