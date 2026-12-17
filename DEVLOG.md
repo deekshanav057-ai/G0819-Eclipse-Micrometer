@@ -4,3 +4,4 @@
 - Implement precision marble movement controls
 - Create observatory bridge navigation mechanics
 - Add shifting solar shadow detection
+- Implement sentry awareness and patrol logic
