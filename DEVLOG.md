@@ -11,3 +11,4 @@
 - Add collision detection and boundary handling
 - Implement calibration progress tracking
 - Improve marble movement and physics response
+- Add eclipse lighting and shadow effects
