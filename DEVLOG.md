@@ -6,3 +6,4 @@
 - Add shifting solar shadow detection
 - Implement sentry awareness and patrol logic
 - Add safe path detection for marble movement
+- Develop Level 1 calibration challenge
