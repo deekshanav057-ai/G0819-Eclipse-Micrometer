@@ -1,1 +1,2 @@
 ﻿- Initialize Eclipse Micrometer game structure
+- Build observatory calibration menu interface
