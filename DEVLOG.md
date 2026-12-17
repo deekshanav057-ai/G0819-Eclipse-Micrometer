@@ -13,3 +13,4 @@
 - Improve marble movement and physics response
 - Add eclipse lighting and shadow effects
 - Update gameplay HUD and score indicators
+- Implement level completion conditions
