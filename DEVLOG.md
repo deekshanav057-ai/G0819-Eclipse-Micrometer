@@ -16,3 +16,4 @@
 - Implement level completion conditions
 - Add restart and replay functionality
 - Improve keyboard input responsiveness
+- Optimize canvas rendering and animations
