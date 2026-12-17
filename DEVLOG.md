@@ -17,3 +17,4 @@
 - Add restart and replay functionality
 - Improve keyboard input responsiveness
 - Optimize canvas rendering and animations
+- Finalize Eclipse Micrometer gameplay polish
